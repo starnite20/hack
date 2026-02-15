@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hacker AI Terminal</title>
+
+<style>
+body{
+  background:black;
+  color:#00ff00;
+  font-family: monospace;
+  padding:20px;
+}
+h1{color:cyan;text-shadow:0 0 10px cyan}
+#terminal{
+  background:black;
+  border:1px solid #00ff00;
+  padding:15px;
+  height:400px;
+  overflow-y:auto;
+  box-shadow:0 0 15px #00ff00;
+}
+input{
+  width:100%;
+  background:black;
+  color:#00ff00;
+  border:none;
+  outline:none;
+  font-size:16px;
+}
+.matrix{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  pointer-events:none;
+  opacity:0.15;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🤖 AI Hacker Terminal</h1>
+
+<canvas class="matrix" id="matrix"></canvas>
+
+<div id="terminal"></div>
+<input id="cmd" placeholder="Type command... (help)" autofocus>
+
+<script>
+// MATRIX EFFECT
+const c=document.getElementById("matrix");
+const ctx=c.getContext("2d");
+c.width=window.innerWidth;
+c.height=window.innerHeight;
+const letters="01";
+const font=14;
+const cols=c.width/font;
+const drops=Array(cols).fill(1);
+function matrix(){
+  ctx.fillStyle="rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle="#0f0";
+  ctx.font=font+"px monospace";
+  for(let i=0;i<drops.length;i++){
+    const text=letters[Math.floor(Math.random()*2)];
+    ctx.fillText(text,i*font,drops[i]*font);
+    if(drops[i]*font>c.height && Math.random()>0.95)drops[i]=0;
+    drops[i]++;
+  }
+}
+setInterval(matrix,50);
+
+// TERMINAL TEXT TYPE EFFECT
+const term=document.getElementById("terminal");
+function type(text){
+  let i=0;
+  let interval=setInterval(()=>{
+    term.innerHTML+=text[i];
+    term.scrollTop=term.scrollHeight;
+    i++;
+    if(i>=text.length) clearInterval(interval);
+  },20);
+}
+
+// BOOT MESSAGE
+type("Booting AI system...\nLoading neural core...\nSystem ready.\nType 'help'\n\n");
+
+// COMMAND SYSTEM
+document.getElementById("cmd").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){
+    let cmd=this.value.trim();
+    term.innerHTML+="> "+cmd+"\n";
+    this.value="";
+    handle(cmd);
+  }
+});
+
+function handle(cmd){
+  if(cmd==="help"){
+    type("Commands: help, scan, hack, ai, clear\n");
+  }
+  else if(cmd==="scan"){
+    fakeScan();
+  }
+  else if(cmd==="hack"){
+    fakeHack();
+  }
+  else if(cmd.startsWith("ai")){
+    chatbot(cmd.replace("ai","").trim());
+  }
+  else if(cmd==="clear"){
+    term.innerHTML="";
+  }
+  else{
+    type("Unknown command\n");
+  }
+}
+
+// FAKE SCAN
+function fakeScan(){
+  let steps=["Scanning network...","Found target IP 192.168.1.1","Open ports: 22, 80, 443","Scan complete\n"];
+  let i=0;
+  let interval=setInterval(()=>{
+    type(steps[i]+"\n");
+    i++;
+    if(i>=steps.length) clearInterval(interval);
+  },500);
+}
+
+// FAKE HACK
+function fakeHack(){
+  let steps=[
+    "Injecting exploit...",
+    "Bypassing firewall...",
+    "Access granted!",
+    "Downloading data...",
+    "Hack completed 😈\n"
+  ];
+  let i=0;
+  let interval=setInterval(()=>{
+    type(steps[i]+"\n");
+    i++;
+    if(i>=steps.length) clearInterval(interval);
+  },600);
+}
+
+// SIMPLE AI CHATBOT
+function chatbot(msg){
+  if(msg===""){
+    type("AI: Ask me something.\n");
+    return;
+  }
+  let replies={
+    "bonjour":"Bonjour humain 🤖",
+    "qui es tu":"Je suis une IA futuriste locale.",
+    "hack":"Je ne hacke pas, je simule 😉",
+    "aide":"Tape help pour commandes."
+  };
+  let r="Je ne comprends pas.";
+  for(let k in replies){
+    if(msg.toLowerCase().includes(k)) r=replies[k];
+  }
+  type("AI: "+r+"\n");
+}
+</script>
+
+</body>
+</html>
